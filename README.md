@@ -1,9 +1,10 @@
 # Rust Skills
 
-Two portable [Agent Skills](https://agentskills.io/specification) for Rust projects. Use them independently or combine them when an optimization changes ownership or concurrency. Both consist of Markdown instructions and references. They install no hooks, MCP servers or Rust dependencies.
+Three portable [Agent Skills](https://agentskills.io/specification) for Rust projects. Use them independently or combine them when an optimization changes ownership or concurrency. All three consist of Markdown instructions and references. They install no hooks, MCP servers or Rust dependencies.
 
 | Skill | Use it when | Expected result |
 | --- | --- | --- |
+| [rust-best-practices](skills/rust-best-practices/SKILL.md) | Implementing Rust code, handling errors, choosing idioms or writing tests | A focused change with caller impact and verification |
 | [rust-expert](skills/rust-expert/SKILL.md) | Designing a crate, changing a public API, reviewing async, unsafe or FFI code | An ownership model, a concrete failure path and a regression check |
 | [rust-performance-expert](skills/rust-performance-expert/SKILL.md) | Investigating a slow service, high RSS, lock contention or a benchmark regression | A reproducible comparison, correctness checks and a decision with uncertainty |
 
@@ -11,13 +12,23 @@ Two portable [Agent Skills](https://agentskills.io/specification) for Rust proje
 
 Use Node.js with npx. The examples pin the [skills CLI](https://github.com/vercel-labs/skills) version used for installation tests. Review the source before installing. Choose one scope to avoid duplicate entries.
 
+### Keep an existing pinned installation
+
+If you already maintain a local `rust-best-practices`, skip the full installation commands below. Use this command for installation and updates. Keep the same two names when removing skills. Avoid a second copy under a different scope.
+
+```sh
+npx --yes skills@1.11.0 add dyxushuai/rust-skills \
+  --skill rust-expert rust-performance-expert \
+  --agent codex claude-code antigravity pi --global --yes
+```
+
 ### Global installation for all four clients
 
 Run once for your user account.
 
 ```sh
 npx --yes skills@1.11.0 add dyxushuai/rust-skills \
-  --skill rust-expert rust-performance-expert \
+  --skill rust-best-practices rust-expert rust-performance-expert \
   --agent codex claude-code antigravity pi --global --yes
 ```
 
@@ -30,7 +41,7 @@ Start a fresh session in each client. The table shows the default Unix paths for
 | Antigravity CLI | `antigravity` | `~/.gemini/config/skills/` | `.agents/skills/` | `Use rust-expert to review this public API.` |
 | Pi | `pi` | `~/.agents/skills/` | `.agents/skills/` | `/skill:rust-expert Review this public API.` |
 
-Replace `rust-expert` with `rust-performance-expert` for profiling or benchmark work. In a shared installation the CLI can link client directories to the same source. A single-client install can use a direct copy. Clients that scan the same directory may discover a skill even if omitted from the agent list.
+Use `rust-best-practices` for idiomatic implementation or `rust-performance-expert` for profiling or benchmark work. In a shared installation the CLI can link client directories to the same source. A single-client install can use a direct copy. Clients that scan the same directory may discover a skill even if omitted from the agent list.
 
 ### Project installation for a team
 
@@ -38,7 +49,7 @@ From the Rust repository root, omit `--global`. Review the generated files and l
 
 ```sh
 npx --yes skills@1.11.0 add dyxushuai/rust-skills \
-  --skill rust-expert rust-performance-expert \
+  --skill rust-best-practices rust-expert rust-performance-expert \
   --agent codex claude-code antigravity pi --yes
 ```
 
@@ -53,13 +64,13 @@ npx --yes skills@1.11.0 add dyxushuai/rust-skills \
 
 ### Manual or offline installation
 
-Transfer a reviewed checkout to the target computer. Copy both complete skill folders, including `references/`, into the directories in the table. For example, from the checkout on a Unix host with default paths, use the following for a fresh global installation. It stops before replacing an existing skill.
+Transfer a reviewed checkout to the target computer. Copy all three complete skill folders, including `references/`, into the directories in the table. For example, from the checkout on a Unix host with default paths, use the following for a fresh global installation. It stops before replacing an existing skill.
 
 ```sh
 (
   set -eu
   for root in "$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills"; do
-    for skill in rust-expert rust-performance-expert; do
+    for skill in rust-best-practices rust-expert rust-performance-expert; do
       test -f "skills/$skill/SKILL.md"
       if test -e "$root/$skill" || test -L "$root/$skill"; then
         echo "Already installed at $root/$skill" >&2
@@ -69,7 +80,7 @@ Transfer a reviewed checkout to the target computer. Copy both complete skill fo
   done
   for root in "$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills"; do
     mkdir -p "$root"
-    cp -R skills/rust-expert skills/rust-performance-expert "$root/"
+    cp -R skills/rust-best-practices skills/rust-expert skills/rust-performance-expert "$root/"
   done
 )
 ```
@@ -87,11 +98,11 @@ To update, review upstream changes and repeat the original installation command.
 To remove the four-client global CLI installation, run the following. Match your original scope and agent list. Other clients sharing these directories may lose access too.
 
 ```sh
-npx --yes skills@1.11.0 remove rust-expert rust-performance-expert \
+npx --yes skills@1.11.0 remove rust-best-practices rust-expert rust-performance-expert \
   --agent codex claude-code antigravity pi --global --yes
 ```
 
-For manual copies, remove only the two folders you installed after checking for local edits. Restart the clients.
+For manual copies, remove only the folders you installed after checking for local edits. Restart the clients.
 
 ## Example requests
 
@@ -99,4 +110,4 @@ For manual copies, remove only the two folders you installed after checking for 
 - Review shutdown while the consumer is blocked on a full queue. Give a deterministic test for the most serious failure.
 - Investigate a p99 regression after batching. Keep offered load fixed and include dropped requests and memory retained after bursts.
 
-[MIT license](LICENSE)
+[MIT license](LICENSE). The best-practices bundle includes [BeautifulRust](skills/rust-best-practices/LICENSE) and [Apollo](skills/rust-best-practices/LICENSE-apollo) notices.

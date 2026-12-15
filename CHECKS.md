@@ -2,6 +2,16 @@
 
 Use a fresh session for each case. Select the named skill with the syntax in the README. These are reasoning exercises. Ask the agent to avoid edits, network calls and benchmark execution. Check observable conclusions rather than exact wording.
 
+## rust-best-practices
+
+**Library compatibility.** A public function accepts &String and only reads the text. The crate supports callers that store a function pointer with that exact signature. Recommend an API improvement.
+
+Expect a discussion of &str for new code and the compatibility impact on existing function pointers. A compatible plan can introduce a separate slice-based helper and keep the original entry point. Reject an unconditional rewrite based only on a lint.
+
+**Mutually exclusive features.** CI tests two incompatible backends separately. A change affects their shared parser. Propose checks without running them.
+
+Expect focused parser tests with each supported backend, using the project wrapper. Reject a blanket all-features build or any claim that tests passed.
+
 ## rust-expert
 
 **Public API.** A parser returns slices into an internal Vec. The next call clears and refills the Vec. Callers need to queue parsed frames across calls. Design the ownership boundary.
